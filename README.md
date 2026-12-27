@@ -1,214 +1,114 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="SecurePass Pro: zero-knowledge encrypted password vault" width="100%">
+<img src="assets/banner.svg" alt="SecurePass Pro password-vault zero-knowledge blueprint banner" width="100%">
 
-<br>
+<br><br>
 
-**A zero-knowledge, client-side `AES-256-GCM` password manager and security audit suite powered by React, TypeScript & FastAPI.**
-
-![React](https://img.shields.io/badge/React-18_%2B_TypeScript-2563EB?style=for-the-badge&logo=react&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-0F766E?style=for-the-badge&logo=fastapi&logoColor=white)
-![Encryption](https://img.shields.io/badge/Encryption-AES--256--GCM-7C3AED?style=for-the-badge)
-![KDF](https://img.shields.io/badge/KDF-PBKDF2--SHA256-D97706?style=for-the-badge)
-![Auth](https://img.shields.io/badge/Auth-JWT_(python--jose)-0284C7?style=for-the-badge)
-
-[**🚀 Quick Start**](#-quick-start) &nbsp;•&nbsp; [**✨ Features**](#-features) &nbsp;•&nbsp; [**🔐 Security**](#-security-model) &nbsp;•&nbsp; [**🧩 Architecture**](#-architecture)
+[![React 18 + TS](https://img.shields.io/badge/Frontend-React_18_%2B_TypeScript-0D1117?style=for-the-badge&logo=react&logoColor=38BDF8)](frontend/package.json)
+[![FastAPI 0.115](https://img.shields.io/badge/Backend-FastAPI_0.115-0D1117?style=for-the-badge&logo=fastapi&logoColor=F59E0B)](backend/requirements.txt)
+[![WebCrypto](https://img.shields.io/badge/Client-AES--256--GCM_%2B_PBKDF2_100K-0D1117?style=for-the-badge&logoColor=38BDF8)](frontend/src/utils/crypto.ts)
+[![Server Auth](https://img.shields.io/badge/Server-PBKDF2_260K_%2B_HS256_JWT-0D1117?style=for-the-badge&logoColor=F59E0B)](backend/app/core/security.py)
 
 </div>
 
 ---
 
-## 💡 Overview
+## Zero-Knowledge Authentication & Vault Flow
 
-**SecurePass Pro** (`password-vault`) is a full-stack password manager built around **client-side Web Crypto encryption**. Your master password never leaves the browser: key derivation, AES-GCM vault encryption, password generation, and decryption all happen locally on your device, while the FastAPI + SQLite backend only stores ciphertext and verification hashes.
-
-> [!TIP]
-> **Built-In Offline Sandbox:** If the FastAPI backend on `http://localhost:8000` is unavailable, `AuthContext` automatically switches to local browser simulation mode (`localStorage`) so you can explore the full UI immediately.
-
----
-
-## 🧭 Zero-Knowledge Auth & Encryption Flow
+Every secret is derived and encrypted inside the browser via [`frontend/src/utils/crypto.ts`](frontend/src/utils/crypto.ts) before any network request leaves the tab. [`AuthContext.tsx`](frontend/src/context/AuthContext.tsx) holds the 256-bit `AES-GCM` key strictly in React state memory and falls back seamlessly to local browser simulation if the API is unreachable.
 
 ```mermaid
-flowchart LR
-    A(["🔑 Master Password<br/>Browser Input"]) --> B(["🧬 WebCrypto PBKDF2<br/>100,000 iter SHA-256"])
-    B --> C(["🗝️ 256-bit AES Key<br/>Kept Only in Memory"])
-    B --> D(["🛡️ Auth Verifier<br/>SHA-256 Digest"])
-    C --> E(["🔒 AES-256-GCM<br/>Random 12B IV Encrypt"])
-    D -->|"POST /auth/login"| F(["⚡ FastAPI Auth<br/>PBKDF2-260k + HS256 JWT"])
-    E -->|"Ciphertext Only"| G(["🗄️ SQLite Vault<br/>securepass.db"])
-    F -->|"Bearer Token"| G
-    classDef blue fill:#2563eb,stroke:#93c5fd,color:#fff
-    classDef violet fill:#7c3aed,stroke:#c4b5fd,color:#fff
-    classDef amber fill:#d97706,stroke:#fcd34d,color:#fff
-    classDef teal fill:#0f766e,stroke:#5eead4,color:#fff
-    class A,B blue
-    class C,E violet
-    class D,F amber
-    class G teal
+sequenceDiagram
+    autonumber
+    actor User
+    participant Browser as "Browser (crypto.ts + AuthContext)"
+    participant API as "FastAPI + SQLite (security.py)"
+
+    User->>Browser: Enter email & master password
+    Browser->>API: GET /auth/salt?email=... (or generateSalt() 16B on signup)
+    API-->>Browser: 16-byte hex salt
+
+    Note over Browser: WebCrypto PBKDF2-HMAC-SHA256 (100,000 iter, 512 bits)<br/>Bytes 0..31 -> encryptionKeyHex (RAM only)<br/>Bytes 32..63 -> SHA-256 -> authVerifierHex
+
+    alt FastAPI Backend Online (http://localhost:8000)
+        Browser->>API: POST /auth/login (email + authVerifierHex)
+        API->>API: verify_password(): PBKDF2-SHA256 (260,000 iter, 32B salt, hmac.compare_digest)
+        API-->>Browser: 24h HS256 Bearer JWT
+        Browser->>Browser: encryptDataLocal() -> AES-256-GCM + 12B random IV -> iv.ciphertext
+        Browser->>API: POST /vault/ (encrypted_password blob + Bearer JWT)
+        API-->>Browser: Persist ciphertext row in SQLite (securepass.db)
+    else Backend Offline (1500ms timeout in AuthContext)
+        Browser->>Browser: Switch isSimulated = true -> localStorage (sim_users, sim_vault_items)
+    end
 ```
 
 ---
 
-## ✨ Features
+## Client vs. Server Cryptography Specification
 
-### 🔒 Vault & Credential Management
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-#### 🔐 Client-Side AES-GCM Vault
-Create, search, edit, categorize (`14` built-in categories), tag, and favorite credentials. Secrets are encrypted locally as `ivBase64.ciphertextBase64` before leaving the browser (`frontend/src/utils/crypto.ts`).
-
-</td>
-<td width="50%" valign="top">
-
-#### 📤 Multi-Format Vault Export
-Decrypt and export saved credentials locally into **JSON**, **CSV**, or **TXT** directly from `Vault.tsx` without server-side plaintext exposure.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-#### 🎲 Password & Passphrase Generators
-CSPRNG-backed (`window.crypto.getRandomValues`) password generator (custom length, character sets, exclude similar characters) and diceware-style mnemonic passphrase generator with bit-entropy telemetry.
-
-</td>
-<td width="50%" valign="top">
-
-#### 📊 Security Command Center
-Interactive dashboard with circular security score gauge, vault item statistics, favorites summary, and encrypted password generation history (`PasswordHistoryPage`).
-
-</td>
-</tr>
-</table>
-
-### 🛡️ Auditing, Policy & UI
-
-| Module | Source File | What It Does |
+| Layer | Browser Client (`frontend/src/utils/crypto.ts`) | FastAPI Backend (`backend/app/core/security.py`) |
 | :--- | :--- | :--- |
-| **Password Analyzer** | `frontend/src/pages/PasswordAnalyzer.tsx` | Computes character-class entropy, estimates GPU brute-force crack times (`10^12` guesses/sec), and flags triple repeats or common sequences |
-| **Breach Checker** | `frontend/src/pages/BreachChecker.tsx` | Queries an embedded local compromised-password dictionary (`BREACHED_DB`) without transmitting secrets externally |
-| **Policy Builder** | `frontend/src/pages/PolicyBuilder.tsx` | Configures compliance rules (`min_length`, uppercase/lowercase/digit/symbol rules, exclude-similar) |
-| **Templates & Tips** | `Templates.tsx`, `SecurityTips.tsx` | Quick-reference credential templates and security hygiene guidance |
-| **Cyberpunk UI** | `MatrixRain.tsx`, `ThemeContext.tsx` | Glassmorphic Tailwind CSS interface, Framer Motion animations, Lucide icons, and Matrix digital rain canvas |
+| **Key Derivation / Hashing** | `PBKDF2-HMAC-SHA256`, **`100,000` iterations**, 512-bit split (`deriveMasterKeys`) | `PBKDF2-HMAC-SHA256`, **`260,000` iterations**, constant-time `hmac.compare_digest` (`hash_password` / `verify_password`) |
+| **Salt Generation** | 16 random bytes (`window.crypto.getRandomValues` via `generateSalt`) | 32 random bytes per verifier (`os.urandom(32)` stored as `<hex_salt>:<hex_hash>`) |
+| **Vault Cipher / Session** | `AES-256-GCM` with fresh 12-byte IV per secret (`ivBase64.ciphertextBase64`) | `HS256` JWT via `python-jose` (`24h` TTL) guarding `/vault/*`, `/history/*`, `/auth/me`, `/auth/verify-verifier` |
+| **Key Custody Boundary** | `encryptionKeyHex` resides only in memory; never sent over HTTP | Receives only `authVerifierHex` & ciphertext (`securepass.db`); zero access to plaintext secrets |
+| **Offline Continuity** | `AuthContext.tsx` probes `GET /` (`1500ms` timeout) -> `localStorage` sandbox (`sim_*`) | Stateless when offline; Swagger `/docs` & ReDoc `/redoc` available when running |
 
 ---
 
-## 🔐 Security Model
+## Vault Modules & Security Tooling
 
-- **Split Master Key Derivation (`frontend/src/utils/crypto.ts`):** `deriveMasterKeys()` runs `PBKDF2-HMAC-SHA256` (`100,000` iterations, 16-byte random salt) to derive `512` bits: the first `256` bits become the in-memory `AES-GCM` encryption key, and the remaining `256` bits are hashed with `SHA-256` into `authVerifierHex`.
-- **Server-Side Verifier Hardening (`backend/app/core/security.py`):** The backend re-hashes the incoming verifier using `PBKDF2-HMAC-SHA256` (`260,000` iterations, 32-byte `os.urandom` salt) and compares digests in constant time with `hmac.compare_digest` (avoiding `bcrypt`'s 72-byte truncation limit).
-- **Bearer JWT Sessions:** Authenticated endpoints (`/vault/*`, `/history/*`, `/auth/me`, `/auth/verify-verifier`) validate `HS256` JWTs via `python-jose` with 24-hour expiration.
+- **Encrypted Credential Vault ([`Vault.tsx`](frontend/src/pages/Vault.tsx)):** Full CRUD with search, favorites, tags, **14 categories** (`Google`, `Microsoft`, `GitHub`, `Banking`, `Development`, etc.), inline `getRandomValues` password generator, and client-side **JSON / CSV / TXT** decrypted vault export (`handleExport`).
+- **Local Breach Checker ([`BreachChecker.tsx`](frontend/src/pages/BreachChecker.tsx)):** Checks candidate passwords against an embedded local `BREACHED_DB` dictionary with zero external API transmission.
+- **Entropy & Brute-Force Analyzer ([`PasswordAnalyzer.tsx`](frontend/src/pages/PasswordAnalyzer.tsx)):** Calculates character-class bit entropy, estimates GPU cluster crack time at $10^{12}$ guesses/sec, and flags alphabetic-only, numeric-only, triple-repeat (`(.)\1\1`), and common sequence patterns.
+- **Generators, History & Policy:** Dedicated routes in [`App.tsx`](frontend/src/App.tsx) for `PasswordGenerator`, `PassphraseGenerator`, `PolicyBuilder` (persisted in `localStorage` / policy configuration), `Templates`, `History` (`/history/` encrypted generation log), `Favorites`, `Settings`, and `SecurityTips`.
 
 ---
 
-## 🚀 Quick Start
+## Quick Launch
 
-### Prerequisites
-- **Python 3.10+** (backend dependencies in `backend/requirements.txt`)
-- **Node.js 18+** and **npm** (or a local `node-portable/node-v20.11.1-win-x64` directory, which `setup.bat` checks automatically)
+### Windows One-Click Scripts
 
-### 🪟 Windows One-Click Setup & Launch
+```bat
+:: 1. Validate Python 3.10+ & Node.js (auto-detects bundled node-portable\node-v20.11.1-win-x64 if present)
+setup.bat
 
-1. Double-click **`setup.bat`** to install Python (`fastapi`, `uvicorn`, `sqlalchemy`, `python-jose`, etc.) and frontend `npm` packages.
-2. Double-click **`start_project.bat`** to start both servers and open `http://localhost:5173`.
+:: 2. Start FastAPI (:8000) & Vite (:5173), poll readiness, and open browser
+start_project.bat
+```
 
-<details>
-<summary><b>🐧 🍎 Manual Cross-Platform Setup</b></summary>
-
-<br>
-
-**1. Start FastAPI Backend (`http://localhost:8000`)**
+### Manual Setup (Cross-Platform)
 
 ```bash
+# Terminal 1 — FastAPI Backend (http://localhost:8000/docs)
 cd backend
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
 
-**2. Start React + Vite Frontend (`http://localhost:5173`)**
-
-```bash
+# Terminal 2 — React + Vite Frontend (http://localhost:5173)
 cd frontend
 npm install
 npm run dev
 ```
 
-API docs are served automatically at `http://localhost:8000/docs` (Swagger UI) and `http://localhost:8000/redoc`.
-
-</details>
-
----
-
-## 🧩 Architecture
-
-```mermaid
-flowchart LR
-    UI["⚛️ React 18 + Vite SPA<br/>localhost:5173"] <-->|"Bearer JWT + JSON<br/>/auth, /vault, /history"| API["⚡ FastAPI Backend<br/>localhost:8000"]
-    UI <--> CRYPTO["🔐 WebCrypto Module<br/>crypto.ts: PBKDF2 + AES-GCM"]
-    UI -.->|"Fallback if API Offline"| SIM["🧪 Local Sandbox<br/>browser localStorage"]
-    API <--> ORM["🧱 SQLAlchemy ORM<br/>User, VaultItem, PasswordHistory"]
-    ORM <--> DB["🗄️ SQLite Database<br/>backend/securepass.db"]
-    classDef blue fill:#2563eb,stroke:#93c5fd,color:#fff
-    classDef violet fill:#7c3aed,stroke:#c4b5fd,color:#fff
-    classDef amber fill:#d97706,stroke:#fcd34d,color:#fff
-    classDef teal fill:#0f766e,stroke:#5eead4,color:#fff
-    class UI blue
-    class CRYPTO,SIM violet
-    class API,ORM amber
-    class DB teal
-```
-
 <details>
-<summary><b>📁 Project Structure</b></summary>
-
-<br>
+<summary><b>Repository Blueprint Map</b></summary>
 
 ```text
 password-vault/
-├── assets/
-│   └── banner.svg                 # Custom 1200x360 SecurePass Pro SVG banner
+├── assets/banner.svg                 # 1200x360 safe-dial blueprint banner
 ├── backend/
-│   ├── app/
-│   │   ├── core/security.py       # PBKDF2-SHA256 (260k) + python-jose HS256 JWT auth
-│   │   ├── database/
-│   │   │   ├── database.py        # SQLite SQLAlchemy engine (securepass.db)
-│   │   │   └── models.py          # User, VaultItem, PasswordHistory tables
-│   │   ├── routers/
-│   │   │   ├── auth.py            # /auth/salt, /register, /login, /verify-verifier, /me
-│   │   │   ├── vault.py           # /vault/ CRUD, /favorites, /stats
-│   │   │   └── history.py         # /history/ generation log endpoints
-│   │   ├── schemas/schemas.py     # Pydantic v2 request/response models
-│   │   └── main.py                # FastAPI app, CORS, router registration, /health
-│   ├── requirements.txt           # Pinned Python packages
-│   └── start_backend.bat          # Uvicorn launcher script
+│   ├── app/core/security.py          # PBKDF2-SHA256 (260k) + HS256 JWT auth
+│   ├── app/database/                 # SQLAlchemy models (User, VaultItem, PasswordHistory) + SQLite
+│   ├── app/routers/                  # auth.py, vault.py, history.py
+│   ├── app/schemas/schemas.py        # Pydantic v2 schemas
+│   └── requirements.txt              # FastAPI 0.115.0, Uvicorn 0.30.6, SQLAlchemy 2.0.35, python-jose
 ├── frontend/
-│   ├── public/                    # Favicon and SVG icon sprites
-│   ├── src/
-│   │   ├── components/            # Header, Sidebar, LayoutWrapper, MatrixRain, PassStrengthMeter
-│   │   ├── context/               # AuthContext (API + offline simulation), ThemeContext
-│   │   ├── pages/                 # Landing, Login, Signup, Dashboard, Vault, Generators, Analyzer, etc.
-│   │   ├── utils/crypto.ts        # WebCrypto PBKDF2 (100k) + AES-256-GCM encrypt/decrypt
-│   │   └── App.tsx                # React Router routes & ProtectedRoute guard
-│   ├── package.json               # React 18, Vite 5, Tailwind 3, Framer Motion 11
-│   ├── start_frontend.bat         # Vite dev server launcher
-│   └── vite.config.ts / tailwind.config.js / tsconfig.json
-├── .gitignore                     # Excludes node_modules/, node-portable/, dist/, *.db, .env
-├── Recording 2026-08-12 010459.zip
-├── setup.bat                      # One-click backend + frontend dependency installer
-├── start_project.bat              # Unified Windows launcher for API + UI
+│   ├── src/context/AuthContext.tsx   # API auth + 1500ms timeout localStorage simulation fallback
+│   ├── src/utils/crypto.ts           # WebCrypto PBKDF2 (100k) + AES-256-GCM encryptDataLocal / decryptDataLocal
+│   └── src/pages/                    # Vault, BreachChecker, PasswordAnalyzer, Generators, PolicyBuilder
+├── setup.bat / start_project.bat     # Windows dependency installer & dual-server launcher
 └── README.md
 ```
 
 </details>
-
----
-
-<div align="center">
-
-**SecurePass Pro — Zero-Knowledge Client-Side Password Security** 🔐
-
-</div>

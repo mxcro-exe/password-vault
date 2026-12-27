@@ -1,59 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="SecurePass Pro: zero-knowledge encrypted password vault">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">SecurePass Pro (password-vault) — Zero-Knowledge Vault Blueprint Banner</title>
+  <desc id="desc">Brushed gunmetal blueprint banner featuring concentric mechanical combination safe dial rings and split Browser AES-256-GCM to FastAPI PBKDF2-260K keyway indicators.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#080c1c"/>
-      <stop offset="0.52" stop-color="#1c154a"/>
-      <stop offset="1" stop-color="#062d3d"/>
+    <linearGradient id="gunmetalBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="50%" stop-color="#11161E"/>
+      <stop offset="100%" stop-color="#090C10"/>
     </linearGradient>
-    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="0.55" stop-color="#a78bfa"/>
-      <stop offset="1" stop-color="#34d399"/>
+    <pattern id="brushedMetal" width="400" height="4" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="1" x2="400" y2="1" stroke="#FFFFFF" stroke-opacity="0.022" stroke-width="1"/>
+      <line x1="0" y1="3" x2="400" y2="3" stroke="#000000" stroke-opacity="0.22" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="brassRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
-    <linearGradient id="lockFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#22d3ee" stop-opacity="0.1"/>
+    <linearGradient id="steelRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
     </linearGradient>
-    <clipPath id="card"><rect width="1200" height="360" rx="28"/></clipPath>
+    <clipPath id="vaultClip">
+      <rect width="1200" height="360" rx="14"/>
+    </clipPath>
+    <style>
+      .dial-spin-slow {
+        transform-origin: 0px 0px;
+        animation: dialRotate 28s linear infinite;
+      }
+      .dial-spin-rev {
+        transform-origin: 0px 0px;
+        animation: dialRotateRev 20s linear infinite;
+      }
+      @keyframes dialRotate {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+      @keyframes dialRotateRev {
+        from { transform: rotate(360deg); }
+        to   { transform: rotate(0deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dial-spin-slow, .dial-spin-rev {
+          animation: none !important;
+        }
+      }
+    </style>
   </defs>
-  <style>
-    text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    .float { animation: float 6s ease-in-out infinite; }
-    .late { animation-delay: -3s; }
-    .spin { animation: spin 18s linear infinite; transform-origin: 0px 0px; }
-    @keyframes float { 50% { transform: translateY(-10px); } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .float, .spin { animation: none; } }
-  </style>
-  <g clip-path="url(#card)">
-    <rect width="1200" height="360" fill="url(#bg)"/>
-    <circle class="float" cx="1085" cy="40" r="160" fill="#a78bfa" opacity="0.16"/>
-    <circle class="float late" cx="765" cy="360" r="135" fill="#22d3ee" opacity="0.14"/>
-    <circle class="float late" cx="45" cy="30" r="92" fill="#34d399" opacity="0.11"/>
-    <g fill="#22d3ee" opacity="0.18">
-      <circle cx="845" cy="80" r="3"/><circle cx="845" cy="110" r="3"/><circle cx="845" cy="140" r="3"/>
-      <circle cx="875" cy="60" r="3"/><circle cx="875" cy="90" r="3"/><circle cx="875" cy="275" r="3"/>
-      <circle cx="1135" cy="110" r="3"/><circle cx="1135" cy="250" r="3"/><circle cx="1135" cy="280" r="3"/>
+
+  <g clip-path="url(#vaultClip)">
+    <rect width="1200" height="360" fill="url(#gunmetalBg)"/>
+    <rect width="1200" height="360" fill="url(#brushedMetal)"/>
+
+    <!-- Blueprint Crosshairs & Perimeter Guides -->
+    <rect x="18" y="18" width="1164" height="324" rx="8" fill="none" stroke="#21262D" stroke-width="1"/>
+    <line x1="215" y1="18" x2="215" y2="342" stroke="#21262D" stroke-width="1" stroke-dasharray="4 6"/>
+    <line x1="18" y1="180" x2="412" y2="180" stroke="#21262D" stroke-width="1" stroke-dasharray="4 6"/>
+
+    <!-- Concentric Mechanical Combination Safe Dial Rings -->
+    <g transform="translate(215, 180)">
+      <!-- Outer Notched Steel Housing -->
+      <circle r="134" fill="#0B0E14" stroke="#30363D" stroke-width="2"/>
+      <circle r="122" fill="none" stroke="#484F58" stroke-width="1" stroke-dasharray="2 10.77"/>
+      <circle r="112" fill="#121721" stroke="#30363D" stroke-width="1.5"/>
+
+      <!-- Rotating Vernier Combination Ring -->
+      <g class="dial-spin-slow">
+        <circle r="94" fill="none" stroke="url(#brassRing)" stroke-width="2.2" stroke-dasharray="38 14 12 14"/>
+        <circle r="84" fill="none" stroke="#8B949E" stroke-width="1" stroke-dasharray="1.5 13.1"/>
+        <!-- Cardinal Alignment Pointers -->
+        <line x1="0" y1="-102" x2="0" y2="-86" stroke="#FBBF24" stroke-width="2.5"/>
+        <line x1="102" y1="0" x2="86" y2="0" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="0" y1="102" x2="0" y2="86" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="-102" y1="0" x2="-86" y2="0" stroke="#FBBF24" stroke-width="2"/>
+      </g>
+
+      <!-- Counter-Rotating Tumbler Lock Ring -->
+      <g class="dial-spin-rev">
+        <circle r="64" fill="#0D1117" stroke="url(#steelRing)" stroke-width="2" stroke-dasharray="28 10 8 10"/>
+        <circle r="50" fill="none" stroke="#30363D" stroke-width="1"/>
+      </g>
+
+      <!-- Central Mechanical Keyway Hub -->
+      <circle r="34" fill="#161B22" stroke="#484F58" stroke-width="1.8"/>
+      <circle r="9" fill="#090C10" stroke="#F59E0B" stroke-width="1.8"/>
+      <polygon points="-4,8 4,8 6,21 -6,21" fill="#090C10" stroke="#F59E0B" stroke-width="1.4"/>
+      <polygon points="0,-130 -6,-119 6,-119" fill="#F59E0B"/>
     </g>
-  </g>
-  <text x="72" y="146" font-size="70" font-weight="800" fill="#ffffff">SecurePass <tspan fill="url(#ink)">Pro</tspan></text>
-  <text x="74" y="198" font-size="24" fill="#c7d2fe">Zero-knowledge client-side AES-256-GCM password vault &amp; auditor.</text>
-  <g font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle">
-    <rect x="74" y="238" width="148" height="40" rx="20" fill="#22d3ee" fill-opacity="0.14" stroke="#22d3ee" stroke-opacity="0.38"/>
-    <text x="148" y="263">AES-256-GCM</text>
-    <rect x="236" y="238" width="164" height="40" rx="20" fill="#a78bfa" fill-opacity="0.15" stroke="#a78bfa" stroke-opacity="0.38"/>
-    <text x="318" y="263">PBKDF2-SHA256</text>
-    <rect x="414" y="238" width="128" height="40" rx="20" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-opacity="0.38"/>
-    <text x="478" y="263">React 18</text>
-    <rect x="556" y="238" width="124" height="40" rx="20" fill="#ffffff" fill-opacity="0.11" stroke="#ffffff" stroke-opacity="0.24"/>
-    <text x="618" y="263">FastAPI</text>
-  </g>
-  <g transform="translate(1000 182)">
-    <circle r="94" fill="#ffffff" opacity="0.06"/>
-    <circle class="spin" r="82" fill="none" stroke="url(#ink)" stroke-width="3" stroke-dasharray="14 10" opacity="0.75"/>
-    <path d="M-24 -10 V-28 A24 24 0 0 1 24 -28 V-10" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
-    <rect x="-40" y="-10" width="80" height="62" rx="14" fill="url(#lockFill)" stroke="url(#ink)" stroke-width="4"/>
-    <circle cx="0" cy="16" r="8" fill="#34d399"/>
-    <path d="M0 24 V36" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Right Blueprint Header & Split Keyway Architecture -->
+    <g transform="translate(415, 76)">
+      <text x="0" y="0" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.6">ZERO-KNOWLEDGE VAULT BLUEPRINT  //  SECUREPASS PRO</text>
+      <text x="0" y="54" fill="#F0F6FC" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.8">password-vault</text>
+      <text x="2" y="84" fill="#8B949E" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif" font-size="16.5">Master key never leaves the browser. Server persists only ciphertext and salted verifiers.</text>
+
+      <!-- Split Keyway Indicator Blocks -->
+      <g transform="translate(0, 114)">
+        <!-- Client Block -->
+        <rect x="0" y="0" width="292" height="96" rx="8" fill="#131922" stroke="#38BDF8" stroke-width="1.5"/>
+        <rect x="0" y="0" width="292" height="26" rx="8" fill="#0E2439"/>
+        <rect x="0" y="18" width="292" height="8" fill="#0E2439"/>
+        <text x="14" y="17" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.8">CLIENT SIDE // WEBCRYPTO</text>
+        <text x="14" y="50" fill="#F0F6FC" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700">Browser AES-256-GCM</text>
+        <text x="14" y="75" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">PBKDF2 100K  •  12B IV  •  RAM Key</text>
+
+        <!-- Interlocking Split Keyway Bridge -->
+        <g transform="translate(292, 48)">
+          <line x1="6" y1="0" x2="108" y2="0" stroke="#484F58" stroke-width="2" stroke-dasharray="4 4"/>
+          <polygon points="14,-5 4,0 14,5" fill="#38BDF8"/>
+          <polygon points="100,-5 110,0 100,5" fill="#F59E0B"/>
+          <rect x="26" y="-13" width="62" height="26" rx="4" fill="#0D1117" stroke="#30363D" stroke-width="1"/>
+          <text x="57" y="4" text-anchor="middle" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">CIPHER</text>
+        </g>
+
+        <!-- Server Block -->
+        <rect x="406" y="0" width="292" height="96" rx="8" fill="#16181F" stroke="#F59E0B" stroke-width="1.5"/>
+        <rect x="406" y="0" width="292" height="26" rx="8" fill="#2B1F0B"/>
+        <rect x="406" y="18" width="292" height="8" fill="#2B1F0B"/>
+        <text x="420" y="17" fill="#FCD34D" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.8">SERVER SIDE // FASTAPI + SQLITE</text>
+        <text x="420" y="50" fill="#F0F6FC" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700">FastAPI PBKDF2-260K</text>
+        <text x="420" y="75" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">32B Salt  •  HS256 JWT  •  Offline Sim</text>
+      </g>
+    </g>
   </g>
 </svg>
